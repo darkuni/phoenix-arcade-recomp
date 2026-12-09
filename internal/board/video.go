@@ -71,7 +71,9 @@ func NewGfx(bg, fg, prom []byte) *Gfx {
 }
 
 // Render draws the frame into dst (RawW x RawH, unrotated).
-func (b *Board) Render(g *Gfx, dst *image.RGBA) {
+func (b *Board) Render(g *Gfx, dst *image.RGBA) { b.render(g, dst, false) }
+
+func (b *Board) render(g *Gfx, dst *image.RGBA, hud bool) {
 	ram := &b.VRAM[b.Page]
 	bank := int(b.PalBank) << 4
 	for y := 0; y < RawH; y++ {
@@ -81,6 +83,9 @@ func (b *Board) Render(g *Gfx, dst *image.RGBA) {
 			bx := (x + int(b.Scroll)) & 0xff
 			code := ram[0x800+row+bx>>3]
 			c := g.Palette[(int(code>>5)|bank)*4+int(g.BG[code][ty+bx&7])]
+			if hud {
+				c = color.RGBA{0, 0, 0, 255}
+			}
 			code = ram[row+x>>3]
 			if pen := g.FG[code][ty+x&7]; pen != 0 {
 				c = g.Palette[(int(code>>5)|8|bank)*4+int(pen)]
@@ -91,8 +96,9 @@ func (b *Board) Render(g *Gfx, dst *image.RGBA) {
 	}
 }
 
-// RenderHUD is Render: Phoenix has no sprites; everything is tiles.
-func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.Render(g, dst) }
+// RenderHUD draws the front layer only (the read-outs are front tiles; the
+// stars behind them are the back layer).
+func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.render(g, dst, true) }
 
 // Rotate turns the raw frame the way the monitor shows it (90 degrees
 // clockwise): src is RawW x RawH, dst ScreenW x ScreenH.

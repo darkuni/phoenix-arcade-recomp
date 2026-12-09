@@ -266,7 +266,7 @@ func (a *Cabinet) Draw(screen *ebiten.Image) {
 		a.dip.Draw(a.dipImg)
 		img = a.dipImg
 	case a.view == 0:
-		a.b.Render(a.gfx, a.raw)
+		a.b.RenderField(a.gfx, a.raw)
 		board.Rotate(a.raw, a.up)
 		a.b.RenderHUD(a.gfx, a.raw)
 		board.Rotate(a.raw, a.hud)

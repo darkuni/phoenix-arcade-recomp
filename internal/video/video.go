@@ -16,8 +16,8 @@ const (
 
 // Widescreen: the 208 x 240 play field (upright rows 16..255, below the two
 // score rows) in the middle of a 426 x 240 (16:9) canvas, with a 109 pixel
-// bar either side. The reserve-ship / COIN row stays on the field: the
-// birds fly through it.
+// bar either side. The reserve-ship / COIN row stays part of the field (the
+// birds fly through it); only its text moves to the bars.
 const (
 	LandW    = 426
 	LandH    = 240
@@ -33,22 +33,29 @@ var (
 	HudP1   = Rect{0, 0, 72, 16}   // SCORE1 and the score
 	HudHigh = Rect{64, 0, 88, 16}  // HI-SCORE
 	HudP2   = Rect{144, 0, 64, 16} // SCORE2 and the score
+	HudL1   = Rect{24, 16, 16, 8}  // player 1's reserve ships
+	HudCoin = Rect{80, 16, 48, 8}  // COIN nn
+	HudL2   = Rect{168, 16, 16, 8} // player 2's reserve ships
 )
 
 // Top and bottom of the free space in each bar, for the stats.
 const (
-	LeftTop, LeftBottom   = 26, LandH - 24
-	RightTop, RightBottom = 50, LandH - 6
+	LeftTop, LeftBottom   = 34, LandH - 24
+	RightTop, RightBottom = 62, LandH - 6
 )
 
-// Landscape builds the widescreen picture. hud is the upright picture the
+// Landscape builds the widescreen picture. up is the field (drawn without
+// the reserve-ship / COIN text), hud the front layer alone, which the
 // read-outs are lifted from.
 func Landscape(dst, up, hud *image.RGBA) {
 	frame(dst, up)
 	l1, r0 := SideW-1, RightX+1
 	clipBlit(dst, hud, HudP1, 8, 4, 0, l1)
 	clipBlit(dst, hud, HudHigh, RightX+6, 4, r0, LandW)
-	clipBlit(dst, hud, HudP2, RightX+14, 26, r0, LandW)
+	clipBlit(dst, hud, HudL1, 8+24, 21, 0, l1)
+	clipBlit(dst, hud, HudCoin, RightX+6+16, 21, r0, LandW)
+	clipBlit(dst, hud, HudP2, RightX+14, 32, r0, LandW)
+	clipBlit(dst, hud, HudL2, RightX+14+24, 49, r0, LandW)
 	dividers(dst)
 }
 

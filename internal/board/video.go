@@ -71,9 +71,18 @@ func NewGfx(bg, fg, prom []byte) *Gfx {
 }
 
 // Render draws the frame into dst (RawW x RawH, unrotated).
-func (b *Board) Render(g *Gfx, dst *image.RGBA) { b.render(g, dst, false) }
+func (b *Board) Render(g *Gfx, dst *image.RGBA) { b.render(g, dst, false, false) }
 
-func (b *Board) render(g *Gfx, dst *image.RGBA, hud bool) {
+// RenderField draws the frame without the text in the reserve-ship / COIN
+// row (the third front-layer column), which the widescreen layout shows in
+// the side bars. Only text tiles go: the birds and the back layer stay.
+func (b *Board) RenderField(g *Gfx, dst *image.RGBA) { b.render(g, dst, false, true) }
+
+// textTile reports whether a front-layer tile code is a letter, digit or
+// the reserve-ship mark.
+func textTile(code byte) bool { return code != 0 && (code < 0x30 || code == 0x7f) }
+
+func (b *Board) render(g *Gfx, dst *image.RGBA, hud, field bool) {
 	ram := &b.VRAM[b.Page]
 	bank := int(b.PalBank) << 4
 	for y := 0; y < RawH; y++ {
@@ -87,6 +96,9 @@ func (b *Board) render(g *Gfx, dst *image.RGBA, hud bool) {
 				c = color.RGBA{0, 0, 0, 255}
 			}
 			code = ram[row+x>>3]
+			if field && x>>3 == 2 && textTile(code) {
+				code = 0
+			}
 			if pen := g.FG[code][ty+x&7]; pen != 0 {
 				c = g.Palette[(int(code>>5)|8|bank)*4+int(pen)]
 			}
@@ -98,7 +110,7 @@ func (b *Board) render(g *Gfx, dst *image.RGBA, hud bool) {
 
 // RenderHUD draws the front layer only (the read-outs are front tiles; the
 // stars behind them are the back layer).
-func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.render(g, dst, true) }
+func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.render(g, dst, true, false) }
 
 // Rotate turns the raw frame the way the monitor shows it (90 degrees
 // clockwise): src is RawW x RawH, dst ScreenW x ScreenH.

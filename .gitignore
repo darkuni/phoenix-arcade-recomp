@@ -1,0 +1,4 @@
+*.exe
+/pooyan
+*.zip
+/dist/

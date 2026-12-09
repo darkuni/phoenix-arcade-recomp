@@ -80,7 +80,11 @@ func main() {
 		}
 		b.Render(g, raw)
 		board.Rotate(raw, rot)
-		video.Landscape(land, rot)
+		hud := image.NewRGBA(rot.Bounds())
+		b.RenderHUD(g, raw)
+		board.Rotate(raw, hud)
+		b.Render(g, raw)
+		video.Landscape(land, rot, hud)
 		stats.DrawPanels(land, tr)
 		name := fmt.Sprintf("%s%05d.png", os.Args[2], frame)
 		f, err := os.Create(name)

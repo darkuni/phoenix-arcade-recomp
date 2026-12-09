@@ -47,6 +47,8 @@ type Cabinet struct {
 	gfx    *board.Gfx
 	raw    *image.RGBA
 	up     *image.RGBA
+	hud    *image.RGBA
+	dipImg *image.RGBA // the DIP switch screen has its own 384 x 216 canvas
 	land   *image.RGBA
 	screen *ebiten.Image
 	coin   int
@@ -261,12 +263,14 @@ func (a *Cabinet) Draw(screen *ebiten.Image) {
 	switch {
 	case a.dip.Open:
 		a.dip.Frames = a.frames
-		a.dip.Draw(a.land)
-		img = a.land
+		a.dip.Draw(a.dipImg)
+		img = a.dipImg
 	case a.view == 0:
 		a.b.Render(a.gfx, a.raw)
 		board.Rotate(a.raw, a.up)
-		video.Landscape(a.land, a.up)
+		a.b.RenderHUD(a.gfx, a.raw)
+		board.Rotate(a.raw, a.hud)
+		video.Landscape(a.land, a.up, a.hud)
 		if a.plus {
 			stats.DrawPanels(a.land, a.tr)
 		}
@@ -457,6 +461,8 @@ func New(opt Options) (*Cabinet, error) {
 		gfx:      board.NewGfx(roms.BG[:], roms.FG[:], roms.PROM[:]),
 		raw:      image.NewRGBA(image.Rect(0, 0, board.RawW, board.RawH)),
 		up:       image.NewRGBA(image.Rect(0, 0, video.ScreenW, video.ScreenH)),
+		hud:      image.NewRGBA(image.Rect(0, 0, video.ScreenW, video.ScreenH)),
+		dipImg:   image.NewRGBA(image.Rect(0, 0, dipui.CanvasW, dipui.CanvasH)),
 		land:     image.NewRGBA(image.Rect(0, 0, video.LandW, video.LandH)),
 		ring:     &ring{max: ctx.SampleRate() / 2},
 		view:     st.View,

@@ -91,6 +91,9 @@ func (b *Board) Render(g *Gfx, dst *image.RGBA) {
 	}
 }
 
+// RenderHUD is Render: Phoenix has no sprites; everything is tiles.
+func (b *Board) RenderHUD(g *Gfx, dst *image.RGBA) { b.Render(g, dst) }
+
 // Rotate turns the raw frame the way the monitor shows it (90 degrees
 // clockwise): src is RawW x RawH, dst ScreenW x ScreenH.
 func Rotate(src, dst *image.RGBA) {

@@ -1,5 +1,6 @@
 // Package video lays Phoenix's picture out for the window: the original
-// upright screen, or the widescreen layout with the Phoenix+ side bars.
+// upright screen, or the widescreen layout that moves the score rows from
+// the top of the tube into the side bars, with the Phoenix+ stats.
 package video
 
 import (
@@ -13,16 +14,45 @@ const (
 	ScreenH = 256
 )
 
-// Widescreen: the whole upright picture in the middle of a 456 x 256 (16:9)
-// canvas, with a 124 pixel bar either side for the Phoenix+ read-outs.
+// Widescreen: the 208 x 240 play field (upright rows 16..255, below the two
+// score rows) in the middle of a 426 x 240 (16:9) canvas, with a 109 pixel
+// bar either side. The reserve-ship / COIN row stays on the field: the
+// birds fly through it.
 const (
-	LandW  = 456
-	LandH  = 256
-	SideW  = 124
-	RightX = SideW + ScreenW
+	LandW    = 426
+	LandH    = 240
+	SideW    = 109
+	FieldTop = 16
+	FieldH   = 240
+	FieldY   = 0
+	RightX   = SideW + ScreenW
 )
 
-// Rect is a rectangle in canvas pixels.
+// HUD pieces of the upright picture.
+var (
+	HudP1   = Rect{0, 0, 72, 16}   // SCORE1 and the score
+	HudHigh = Rect{64, 0, 88, 16}  // HI-SCORE
+	HudP2   = Rect{144, 0, 64, 16} // SCORE2 and the score
+)
+
+// Top and bottom of the free space in each bar, for the stats.
+const (
+	LeftTop, LeftBottom   = 26, LandH - 24
+	RightTop, RightBottom = 50, LandH - 6
+)
+
+// Landscape builds the widescreen picture. hud is the upright picture the
+// read-outs are lifted from.
+func Landscape(dst, up, hud *image.RGBA) {
+	frame(dst, up)
+	l1, r0 := SideW-1, RightX+1
+	clipBlit(dst, hud, HudP1, 8, 4, 0, l1)
+	clipBlit(dst, hud, HudHigh, RightX+6, 4, r0, LandW)
+	clipBlit(dst, hud, HudP2, RightX+14, 26, r0, LandW)
+	dividers(dst)
+}
+
+// Rect is a rectangle in pixels.
 type Rect struct{ X, Y, W, H int }
 
 // Fill paints a rectangle.
@@ -35,20 +65,44 @@ func Fill(dst *image.RGBA, r Rect, c color.RGBA) {
 	}
 }
 
+// Blit copies src rectangle r to (dx, dy) in dst.
+func Blit(dst, src *image.RGBA, r Rect, dx, dy int) {
+	for y := 0; y < r.H; y++ {
+		so := src.PixOffset(r.X, r.Y+y)
+		do := dst.PixOffset(dx, dy+y)
+		copy(dst.Pix[do:do+r.W*4], src.Pix[so:so+r.W*4])
+	}
+}
+
+// clipBlit copies src rectangle r to (dx, dy), keeping it inside the bar
+// x0 .. x1-1.
+func clipBlit(dst, src *image.RGBA, r Rect, dx, dy, x0, x1 int) {
+	if dx < x0 {
+		r.X += x0 - dx
+		r.W -= x0 - dx
+		dx = x0
+	}
+	if dx+r.W > x1 {
+		r.W = x1 - dx
+	}
+	if r.W > 0 {
+		Blit(dst, src, r, dx, dy)
+	}
+}
+
 var (
 	black   = color.RGBA{0, 0, 0, 255}
 	divider = color.RGBA{30, 40, 90, 255}
 )
 
-// Landscape builds the widescreen picture from the upright one.
-func Landscape(dst, up *image.RGBA) {
-	Fill(dst, Rect{0, 0, SideW, LandH}, black)
-	Fill(dst, Rect{RightX, 0, SideW, LandH}, black)
-	for y := 0; y < ScreenH; y++ {
-		so := up.PixOffset(0, y)
-		do := dst.PixOffset(SideW, y)
-		copy(dst.Pix[do:do+ScreenW*4], up.Pix[so:so+ScreenW*4])
-	}
+// frame clears the canvas, places the play field and draws the dividers'
+// background; the caller adds the read-outs, then dividers().
+func frame(dst, up *image.RGBA) {
+	Fill(dst, Rect{0, 0, LandW, LandH}, black)
+	Blit(dst, up, Rect{0, FieldTop, ScreenW, FieldH}, SideW, FieldY)
+}
+
+func dividers(dst *image.RGBA) {
 	Fill(dst, Rect{SideW - 1, 0, 1, LandH}, divider)
 	Fill(dst, Rect{RightX, 0, 1, LandH}, divider)
 }

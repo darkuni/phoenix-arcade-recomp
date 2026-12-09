@@ -36,40 +36,41 @@ func bar(dst *image.RGBA, x, y, w int, frac float64, c color.RGBA) {
 	}
 }
 
-// DrawPanels draws the Phoenix+ read-outs in the side bars of the
-// widescreen picture: this game on the left, all time on the right.
+// DrawPanels draws the PHOENIX+ read-outs in the side bars of the widescreen
+// picture, between the game's own read-outs: this game on the left, all
+// time on the right.
 func DrawPanels(dst *image.RGBA, t *Tracker) {
-	const lx, rx = 6, video.RightX + 6
-	w := video.SideW - 12
-	y := 8
+	const lx, rx = 5, video.RightX + 5
+	const w = video.SideW - 11
+	y := 0
 	line := func(x int, label, val string, c color.RGBA) {
 		DrawText(dst, x, y, label, ColLabel, 1)
 		DrawText(dst, x+w-TextWidth(val, 1), y, val, c, 1)
-		y += 10
+		y += 7
 	}
-	DrawText(dst, lx, y, "PHOENIX+", colPink, 2)
-	y += 18
-	DrawText(dst, lx, y, "THIS GAME", ColHot, 1)
-	y += 12
-	g := t.Game
-	if !t.Active {
-		DrawText(dst, lx, y, "INSERT COIN", ColDim, 1)
-		y += 12
+	head := func(x int, s string, c color.RGBA) {
+		DrawText(dst, x, y, s, c, 1)
+		y += 9
 	}
-	line(lx, "SCORE", num(t.Score), ColValue)
+	g, l := t.Game, t.Life
+	y = video.LeftTop
+	head(lx, "PHOENIX+", colPink)
+	if t.Active {
+		head(lx, "THIS GAME", ColHot)
+	} else {
+		head(lx, "INSERT COIN", ColDim)
+	}
 	line(lx, "SHOTS", num(g.Shots), ColValue)
 	line(lx, "HITS", num(g.Hits), ColValue)
 	line(lx, "HIT RATE", pct(HitRate(g)), ColValue)
 	line(lx, "SHIELDS", num(g.Shields), ColValue)
-	line(lx, "MOTHERSHIPS", num(g.Motherships), ColValue)
+	line(lx, "MOTHERSHIPS", num(g.Motherships), ColHot)
 	line(lx, "SHIPS LOST", num(g.ShipsLost), ColValue)
 
-	y = 26
-	DrawText(dst, rx, y, "ALL TIME", ColHot, 1)
-	y += 12
-	l := t.Life
+	y = video.RightTop
+	head(rx, "ALL TIME", ColHot)
 	line(rx, "GAMES", num(l.Games), ColValue)
-	line(rx, "BEST SCORE", num(l.BestScore), ColHot)
+	line(rx, "BEST", num(l.BestScore), ColHot)
 	line(rx, "SHOTS", num(l.Shots), ColValue)
 	line(rx, "HITS", num(l.Hits), ColValue)
 	line(rx, "HIT RATE", pct(HitRate(l)), ColValue)

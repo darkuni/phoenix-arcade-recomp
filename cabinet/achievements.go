@@ -6,16 +6,14 @@ import (
 )
 
 // Phoenix's achievements mirror the RetroAchievements arcade set (7
-// achievements, 63 points), which plays on default settings. Two of its
-// descriptions could not be read when this was written: "Advanced Pilot" and
-// "Another Chance" are filled in to fit the set and its points total.
+// achievements, 63 points, by pinguupinguu), which plays on default settings.
 const achievementGame = "phoenix"
 
 var achievementList = []achieve.Def{
 	{ID: 1, Title: "Flying Journey Has Started", Desc: "Defeat the boss and complete loop 1", Points: 5, Kind: "progression"},
-	{ID: 2, Title: "Advanced Pilot", Desc: "Defeat the boss and complete loop 3", Points: 25},
 	{ID: 3, Title: "Mediocre Pilot", Desc: "Defeat the boss and complete loop 5", Points: 10},
-	{ID: 4, Title: "Another Chance", Desc: "Earn a bonus ship", Points: 5},
+	{ID: 2, Title: "Advanced Pilot", Desc: "Defeat the boss and complete loop 10", Points: 25},
+	{ID: 4, Title: "Another Chance", Desc: "Get an extra life", Points: 5},
 	{ID: 5, Title: "Simple Score", Desc: "Hold 20,000 or more points", Points: 3},
 	{ID: 6, Title: "Pew Pew Points", Desc: "Hold 100,000 or more points", Points: 5},
 	{ID: 7, Title: "Shot Enthusiast", Desc: "Hold 200,000 or more points", Points: 10},
@@ -49,7 +47,7 @@ func (a *Cabinet) checkAchievements() {
 	if loops >= 1 {
 		a.ach.Unlock(1)
 	}
-	if loops >= 3 {
+	if loops >= 10 {
 		a.ach.Unlock(2)
 	}
 	if loops >= 5 {

@@ -41,7 +41,7 @@ var (
 // Top and bottom of the free space in each bar, for the stats.
 const (
 	LeftTop, LeftBottom   = 34, LandH - 24
-	RightTop, RightBottom = 62, LandH - 6
+	RightTop, RightBottom = 34, LandH - 36
 )
 
 // Landscape builds the widescreen picture. up is the field (drawn without
@@ -51,11 +51,12 @@ func Landscape(dst, up, hud *image.RGBA) {
 	frame(dst, up)
 	l1, r0 := SideW-1, RightX+1
 	clipBlit(dst, hud, HudP1, 8, 4, 0, l1)
-	clipBlit(dst, hud, HudHigh, RightX+6, 4, r0, LandW)
 	clipBlit(dst, hud, HudL1, 8+24, 21, 0, l1)
-	clipBlit(dst, hud, HudCoin, RightX+6+16, 21, r0, LandW)
-	clipBlit(dst, hud, HudP2, RightX+14, 32, r0, LandW)
-	clipBlit(dst, hud, HudL2, RightX+14+24, 49, r0, LandW)
+	// player 2 level with player 1; the high score and COIN at the bottom
+	clipBlit(dst, hud, HudP2, RightX+14, 4, r0, LandW)
+	clipBlit(dst, hud, HudL2, RightX+14+24, 21, r0, LandW)
+	clipBlit(dst, hud, HudHigh, RightX+6, LandH-32, r0, LandW)
+	clipBlit(dst, hud, HudCoin, RightX+6+16, LandH-14, r0, LandW)
 	dividers(dst)
 }
 

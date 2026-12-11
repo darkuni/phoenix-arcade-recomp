@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/darkuni/phoenix-arcade-recomp/internal/hiscore"
 	"image"
 	"os"
 	"path/filepath"
@@ -58,6 +59,7 @@ type Cabinet struct {
 	pad    padTracker
 	ring   *ring
 	tr     *stats.Tracker
+	hi     *hiscore.Table // the high-score table, kept between sessions
 	ach    *achieve.Engine
 	run    achRun // this game's achievement progress
 	frames int
@@ -252,6 +254,7 @@ func (a *Cabinet) Update() error {
 	a.ring.write(a.b.DrainSamples())
 	a.tr.Frame()
 	a.updateAchievements()
+	a.hi.Frame()
 	a.frames++
 	if a.toastT > 0 {
 		a.toastT--
@@ -477,6 +480,31 @@ func New(opt Options) (*Cabinet, error) {
 		embedded: opt.Embedded,
 	}
 	a.ach = achieve.New(achievementGame, achievementList, ctx)
+	{
+		mem := a.b.VRAM[0][:] // MAME hiscore.dat's phoenix entry
+		a.hi = hiscore.New("phoenix",
+			hiscore.Region{Mem: mem, Off: 0x389, Len: 0x3, Start: 0x00, End: 0x00},
+			hiscore.Region{Mem: mem, Off: 0x1e1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x1c1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x1a1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x181, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x161, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x141, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x381, Len: 0x3, Start: 0x00, End: 0x00},
+			hiscore.Region{Mem: mem, Off: 0x301, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x2e1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x2c1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x2a1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x281, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x261, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x385, Len: 0x3, Start: 0x00, End: 0x00},
+			hiscore.Region{Mem: mem, Off: 0x0c1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x0a1, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x081, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x061, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x041, Len: 0x1, Start: 0x20, End: 0x20},
+			hiscore.Region{Mem: mem, Off: 0x021, Len: 0x1, Start: 0x20, End: 0x20})
+	}
 	a.dip = dipui.New(board.DIPSpec, func(i int) byte {
 		return b.DSW0
 	}, func(i int, v byte) {

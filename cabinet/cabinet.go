@@ -300,15 +300,13 @@ func (a *Cabinet) Draw(screen *ebiten.Image) {
 	a.screen.WritePixels(img.Pix)
 	sw, sh := screen.Bounds().Dx(), screen.Bounds().Dy()
 	k := min(float64(sw)/float64(w), float64(sh)/float64(h))
-	if k >= 1 {
-		k = float64(int(k))
-	}
+	k = fitScale(k)
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Scale(k, k)
 	a.ox, a.oy = (float64(sw)-k*float64(w))/2, (float64(sh)-k*float64(h))/2
 	a.k = k
 	op.GeoM.Translate(a.ox, a.oy)
-	screen.DrawImage(a.screen, op)
+	drawScaled(screen, a.screen, op, k)
 }
 
 func (a *Cabinet) Layout(outW, outH int) (int, int) {
